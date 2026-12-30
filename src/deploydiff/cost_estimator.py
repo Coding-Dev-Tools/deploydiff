@@ -207,11 +207,18 @@ def _estimate_resource_cost(
     type_pricing = pricing.get(resource_type, {"default": 5.00})
 
     # Try to find an instance type / size key in the resource config
-    data = change.before if before else change.after
+    if change.action == ChangeAction.IMPORT:
+        # Import records an already-running resource without changing its cost.
+        # A preview may omit the previous state entirely.
+        data = change.after or change.before
+    else:
+        data = change.before if before else change.after
     if data and isinstance(data, dict):
         for field in (
             "instance_type",
             "InstanceType",
+            "instance_class",
+            "DBInstanceClass",
             "node_type",
             "NodeType",
             "volume_type",
